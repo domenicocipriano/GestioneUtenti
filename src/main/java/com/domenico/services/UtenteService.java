@@ -1,6 +1,7 @@
 package com.domenico.services;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -24,5 +25,13 @@ public class UtenteService {
 	public List<Utente> getAllUtenti() {
 		return utenteRepository.findAll();
 	}
-
+	public Utente getUtenteById(Long id) {
+		Optional<Utente>utenteTrovatoOptional = utenteRepository.findById(id);
+		if (utenteTrovatoOptional.isEmpty()) {
+			return null; // or throw an exception
+		}
+		Utente utenteTrovato = utenteTrovatoOptional.get();
+		
+		return utenteTrovato;
+	}
 }

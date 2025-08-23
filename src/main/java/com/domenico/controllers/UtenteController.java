@@ -7,6 +7,7 @@ import java.util.logging.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -52,6 +53,22 @@ public class UtenteController {
 		LOGGER.info("Retrieved " + utenti.size() + " utenti");
 		return ResponseEntity.ok(utenti);
 		
+	}
+	@GetMapping("/api/utente/{id}")
+	public ResponseEntity<String> getUtenteById(@PathVariable Long id) {
+		if (id <= 0) {
+			LOGGER.warning("Invalid ID provided: " + id);
+			return ResponseEntity.badRequest().body("Invalid ID provided: " + id);
+		}
+		Utente utenteTrovato = utenteService.getUtenteById(id);
+		if (utenteTrovato == null) {
+			LOGGER.warning("Utente with ID " + id + " not found");
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Utente with ID " + id + " not found");
+		}
+		LOGGER.info("Utente with ID " + id + " found");
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(utenteTrovato.toString());
 	}
 
 }
