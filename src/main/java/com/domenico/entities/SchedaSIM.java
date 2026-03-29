@@ -65,8 +65,7 @@ public class SchedaSIM {
 	}
 	@Override
 	public String toString() {
-		return "SchedaSIM [id=" + id + ", numeroTelefono=" + numeroTelefono + ", operatore=" + operatore + ", utente="
-				+ utente + "]";
+		return "SchedaSIM [id=" + id + ", numeroTelefono=" + numeroTelefono + ", operatore=" + operatore  + "]";
 	}
 	
 	

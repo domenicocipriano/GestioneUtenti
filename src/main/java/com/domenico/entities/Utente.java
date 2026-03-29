@@ -1,5 +1,6 @@
 package com.domenico.entities;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
@@ -13,6 +14,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
@@ -31,10 +34,28 @@ public class Utente {
 	@OneToOne(cascade = CascadeType.ALL)
 	@JoinColumn(name = "credenziale_id", referencedColumnName = "id")
 	private Credenziale credenziale;
+	
 	@JsonManagedReference
-	@OneToMany(cascade = CascadeType.ALL, mappedBy = "utente")
+	@OneToMany(mappedBy = "utente", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<SchedaSIM> schedeSim; // Assuming you want to add SIM cards later
 	
+	@Column(name="data_creazione",updatable = false, nullable = false, columnDefinition = "TIMESTAMP")
+	private LocalDateTime dataCreazione = LocalDateTime.now();
+	
+	@JsonManagedReference
+	@ManyToMany(cascade = CascadeType.ALL)
+	//@ManyToMany(cascade = CascadeType.PERSIST) 
+	//@ManyToMany(cascade = CascadeType.MERGE) 
+	//@ManyToMany(cascade = CascadeType.REMOVE)
+	//@ManyToMany(cascade = CascadeType.REFRESH)
+	//@ManyToMany(cascade = CascadeType.PERSIST,fetch = FetchType.LAZY) //per evitare il caricamento eccessivo
+	//@ManyToMany(cascade = CascadeType.PERSIST,fetch = FetchType.EAGER) //caricameto eccessivo
+	@JoinTable(
+	    name = "utente_ruolo", //tabella di giunzione
+	    joinColumns = @JoinColumn(name = "utente_id"), //colonna che fa riferimento a questa entità
+	    inverseJoinColumns = @JoinColumn(name = "ruolo_id") //colonna che fa riferimento all'altra entità
+	)
+	private List<Ruolo> ruoli; // Assuming you want to add roles later
 	
 	@JsonManagedReference
 	@OneToOne(cascade = CascadeType.ALL)
@@ -68,6 +89,11 @@ public class Utente {
 			Indirizzo indirizzo, UtenteStatus status) {
 		this(nome, cognome, credenziale, indirizzo, status);
 		this.schedeSim = schedeSim;
+	}
+	public Utente(String nome, String cognome, Credenziale credenziale, List<SchedaSIM> schedeSim,
+			Indirizzo indirizzo, UtenteStatus status, LocalDateTime dataCreazione) {
+		this(nome, cognome, credenziale, schedeSim, indirizzo, status);
+		this.dataCreazione = dataCreazione;
 	}
 	
 	public Long getId() {
@@ -112,12 +138,34 @@ public class Utente {
 	public void setSchedeSim(List<SchedaSIM> schedeSim) {
 		this.schedeSim = schedeSim;
 	}
+	public LocalDateTime getDataCreazionet() {
+		return dataCreazione;
+	}
+	public void setDataCreazionet(LocalDateTime dataCreazione) {
+		this.dataCreazione = dataCreazione;
+	}
+	public List<Ruolo> getRuoli() {
+		return ruoli;
+	}
+	
+	public void setRuoli(List<Ruolo> ruoli) {
+		this.ruoli = ruoli;
+	}
+	public void aggiungiRuolo(Ruolo ruolo) {
+		ruoli.add(ruolo);
+		ruolo.getUtenti().add(this);
+	}
 
 	@Override
 	public String toString() {
 		return "Utente [id=" + id + ", nome=" + nome + ", cognome=" + cognome + ", credenziale=" + credenziale
-				+ ", schedeSim=" + schedeSim + ", indirizzo=" + indirizzo + ", status=" + status + "]";
+				+ ", dataCreazione=" + dataCreazione + ", ruoli=" + ruoli + ", indirizzo=" + indirizzo + ", status="
+				+ status + "]";
 	}
+
+	
+	
+
 	
 
 	

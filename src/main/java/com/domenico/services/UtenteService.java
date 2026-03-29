@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.domenico.entities.Utente;
+import com.domenico.entities.UtenteStatus;
 import com.domenico.reposotories.UtenteRepository;
 
 @Service
@@ -33,5 +34,24 @@ public class UtenteService {
 		Utente utenteTrovato = utenteTrovatoOptional.get();
 		
 		return utenteTrovato;
+	}
+	public Utente deleteUtenteById(Long id) {
+		Optional<Utente>utenteTrovato = utenteRepository.findById(id);
+		if (utenteTrovato.isEmpty()) {
+			return null; // or throw an exception
+		}else {
+			utenteRepository.deleteById(id);
+			return utenteTrovato.get();
+		}
+	}
+	public Utente sospendiUtenteById(Long id) {
+		Optional<Utente>utenteTrovato = utenteRepository.findById(id);
+		if (utenteTrovato.isEmpty()) {
+			return null; // or throw an exception
+		}else {
+			Utente utente = utenteTrovato.get();
+			utente.setStatus(UtenteStatus.SUSPENDED);
+			return utenteRepository.save(utente);
+		}
 	}
 }
